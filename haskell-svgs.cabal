@@ -28,6 +28,7 @@ library
                       Use.Back
                       Use.Flow
                       Use.Rows
+                      Use.Steps
                       Use.Verbs
 
 executable abstract-nonsense
@@ -55,6 +56,12 @@ executable flow
   main-is:          Flow.hs
   build-depends:    haskell-svgs
 
+executable steps
+  import:           base
+  hs-source-dirs:   app
+  main-is:          Steps.hs
+  build-depends:    haskell-svgs
+
 test-suite nonsense
   import:             base
   type:               exitcode-stdio-1.0
@@ -75,4 +82,11 @@ test-suite use
   type:             exitcode-stdio-1.0
   hs-source-dirs:   test
   main-is:          Use.hs
+  build-depends:    haskell-svgs
+
+test-suite steps-tree
+  import:           base
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Steps.hs
   build-depends:    haskell-svgs

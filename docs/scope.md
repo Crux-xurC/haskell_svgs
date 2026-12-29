@@ -61,3 +61,10 @@ It turns a file into JSON lines and says where they are; nothing more.
 | Promised | What [back.md](back.md) lists under "What holds". It writes to no file: the table comes out on stdout, and lines that are not changed stay to the byte |
 | Not done | A good layout: arrows may cross, long ones may pass over points, and points given one lane by hand lie on each other. A large loop is one rank, so it is one long row. Boxes are not kept apart |
 | Many questions | Where the flow has other distances than the map, nearly every arrow is bent and each point is a piece. Then `flow back` with one number for the whole is the answer |
+
+# `steps`
+
+| | |
+|---|---|
+| Promised | The answer is a tree with one start and one point that is here; an id is not given twice; a named point is never pushed out |
+| Not done | Keeping the states, comparing them, joining two branches: it knows only what it was told was done |
