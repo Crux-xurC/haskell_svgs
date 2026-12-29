@@ -1,0 +1,82 @@
+{
+ "tool": "cell",
+ "doc": "the cells of a grid: a point to its cell, a cell to where it is (haskell_svgs)",
+ "mode": "resident",
+ "cmd": [
+  "~/my_app/haskell_svgs/result/bin/cell"
+ ],
+ "verbs": [
+  {
+   "id": "cell.of",
+   "doc": "x, y, w, h (or grid=PATH, a grid of tzp grid make) [, ox, oy]: the cell (col, row, from 1) the point is in",
+   "params": [
+    {
+     "name": "x",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "w",
+     "type": "number"
+    },
+    {
+     "name": "h",
+     "type": "number"
+    },
+    {
+     "name": "ox",
+     "type": "number"
+    },
+    {
+     "name": "oy",
+     "type": "number"
+    },
+    {
+     "name": "grid",
+     "type": "path"
+    }
+   ]
+  },
+  {
+   "id": "cell.at",
+   "doc": "col, row, w, h (or grid=PATH, a grid of tzp grid make) [, ox, oy]: the cell's top left (x, y) and middle (cx, cy)",
+   "params": [
+    {
+     "name": "col",
+     "type": "integer",
+     "required": true
+    },
+    {
+     "name": "row",
+     "type": "integer",
+     "required": true
+    },
+    {
+     "name": "w",
+     "type": "number"
+    },
+    {
+     "name": "h",
+     "type": "number"
+    },
+    {
+     "name": "ox",
+     "type": "number"
+    },
+    {
+     "name": "oy",
+     "type": "number"
+    },
+    {
+     "name": "grid",
+     "type": "path"
+    }
+   ]
+  }
+ ]
+}

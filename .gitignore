@@ -1,0 +1,12 @@
+dist-newstyle/
+result
+*~
+__pycache__/
+
+# local notes
+*.ja.md
+
+# made from others' files: not ours to hand out
+*.jsonl
+/icons/
+/SVG/

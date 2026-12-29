@@ -1,0 +1,61 @@
+cabal-version:      3.0
+name:               haskell-svgs
+version:            0.1.0
+synopsis:           Small command-line tools for drawing: diagrams and icons to JSON, grid cells, tables settled row by row
+license:            MIT
+license-file:       LICENSE
+build-type:         Simple
+
+common base
+  default-language: GHC2021
+  ghc-options:      -Wall
+  build-depends:    base >=4.18 && <5, aeson >=2.1, bytestring, text, containers, deepseq
+
+-- Nonsense: files of others to JSON lines. Tzp: grid cells and tables.
+library
+  import:             base
+  hs-source-dirs:     src
+  default-extensions: OverloadedStrings
+  exposed-modules:    Nonsense.List
+                      Nonsense.Mermaid
+                      Nonsense.Mermaid.Arrows
+                      Nonsense.Mermaid.Objects
+                      Nonsense.Mermaid.Syntax
+                      Nonsense.Source
+                      Tzp.Cell
+                      Tzp.Fire
+                      Tzp.Tool
+
+executable abstract-nonsense
+  import:             base
+  hs-source-dirs:     app
+  main-is:            AbstractNonsense.hs
+  default-extensions: OverloadedStrings
+  build-depends:      haskell-svgs, directory, filepath
+
+executable cell
+  import:           base
+  hs-source-dirs:   app
+  main-is:          Cell.hs
+  build-depends:    haskell-svgs
+
+executable fire
+  import:           base
+  hs-source-dirs:   app
+  main-is:          Fire.hs
+  build-depends:    haskell-svgs, haskeline, directory, process
+
+test-suite nonsense
+  import:             base
+  type:               exitcode-stdio-1.0
+  hs-source-dirs:     test
+  main-is:            Nonsense.hs
+  default-extensions: OverloadedStrings
+  build-depends:      haskell-svgs
+
+test-suite tools
+  import:           base
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Tools.hs
+  build-depends:    haskell-svgs
