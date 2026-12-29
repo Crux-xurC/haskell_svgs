@@ -31,19 +31,22 @@ main = do
         , ("an id twice, a line not JSON, a lane that is no number: refused", all isLeft [() <$ table (small <> small), () <$ table (small <> "{oops"), () <$ (table (file [node "a" ["lane" .= ("x" :: Text)]]) >>= shown down)])
         , ("a list's first line is passed over", places down ("{\"map\":\"x\"}\n" <> small) == s)
         , ("the map moved as a whole: one question for each joined part, no arrow bent", let m = file [node "a" ["at" .= at2 5 5], node "b" ["at" .= at2 5 6], node "z" ["at" .= at2 9 9], arrow "f" "a" "b" []] in fmap (map with . map fst) (ok (asks (tab m) (places down m))) == Just [["a", "b"], ["z"]] && ok (bent (tab m) (places down m)) == Just [])
-        , ("an answer is of the piece as it was: another place, and it is asked again", let p = Piece (Just (1, 0)) ["a"]; m x = file [node "a" ["at" .= at2 x 0, "back" .= answered p Use]] in map (fmap (map snd) . ok . (\b -> asks (tab b) (places down b))) [m (-1), m (-2)] == [Just [Just Use], Just [Nothing]])
+        , ("an answer is of the piece as it was: another place, and it is asked again", let p = Piece (Just (1, 0)) ["a"]; m x = file [node "a" ["at" .= at2 x 0, "back" .= answered p flow1]] in map (fmap (map snd) . ok . (\b -> asks (tab b) (places down b))) [m (-1), m (-2)] == [Just [Just flow1], Just [Nothing]])
+        , ("a choice that is 0, has no such parameter or a wrong one: refused", all (\c -> isLeft (backTable "1" (KM.fromList [("choices", c)]) (file [node "a" []]))) [object ["0" .= object []], object ["2" .= object ["way" .= (1 :: Int)]], object ["2" .= object ["step" .= (0 :: Int)]], object ["10" .= object []]])
+        , ("a number not defined: refused", isLeft (backTable "2" mempty (file [node "a" []])))
         , ("not all answered: nothing is written", isLeft (backTable "answers" mempty (file [node "a" ["at" .= at2 3 3]])))
         ]
       laws =
-        [ every "1 going back changes only at, and that only where it was off" (\w m -> let b = back "flow" w m in strip ["at"] b == strip ["at"] m && back "map" w m == m)
-        , every "2 settled, the flow is the same picture and nothing is off" (\w m -> let b = back "flow" w m in places w b == places w m && ok (asks (tab b) (places w b)) == Just [])
-        , every "3 settled twice is settled once" (\w m -> let b = back "flow" w m in back "flow" w b == b)
+        [ every "1 going back changes only at, and that only where it was off" (\w m -> let b = back "1" w m in strip ["at"] b == strip ["at"] m && back "0" w m == m)
+        , every "2 settled, the flow is the same picture and nothing is off" (\w m -> let b = back "1" w m in places w b == places w m && ok (asks (tab b) (places w b)) == Just [])
+        , every "3 settled twice is settled once" (\w m -> let b = back "1" w m in back "1" w b == b)
         , every "4 renamed and then shown is shown and then renamed" (\w m -> places w (renamed m) == M.mapKeys new (places w m))
         , every "4 a row added at the end that nothing joins moves no other" (\w m -> let q = places w (m <> file [node "zz" []]) in M.delete "zz" q == places w m)
         , every "5 a point moved keeps its rank, takes the lane, and moves no other" (\w m -> and [M.delete i (places w m') == M.delete i (places w m) && M.lookup i (places w m') == Just (if right w then (fst o, 7.25) else (7.25, snd o)) | (i, o) <- take 3 (M.toList (places w m)), Right l <- [moved w (tab m) i (7.25, 7.25)], let m' = put i ["lane" .= l] m])
         , every "6 the pieces are all the points, once; the bent arrows are those between two" (\w m -> let ps = maybe [] id (ok (pieces (tab m) (places w m))); of' i = [k | (k, p) <- zip [0 :: Int ..] ps, i `elem` with p] in M.keys (places w m) == M.keys (M.fromList [(i, ()) | p <- ps, i <- with p]) && length (concatMap with ps) == M.size (places w m) && ok (bent (tab m) (places w m)) == Just [f | (f, a, b) <- relations (tab m), of' a /= of' b])
-        , every "7 every piece answered k is the map, s the flow" (\w m -> answeredAll w Map m == strip [] m && answeredAll w Use m == strip [] (back "flow" w m))
-        , every "7 half of each: a piece goes as a whole" (\w m -> let b = answersIn w (cycle [Map, Use]) m; ps = [(p, k) | (p, Just k) <- maybe [] id (ok (asks (tab b) (places w b)))]; done = backWith "answers" w b in and [ok (placeOf (i, row i done)) == Just (if k == Use then M.lookup i (places w m) else maybe Nothing id (ok (placeOf (i, row i m)))) | (p, k) <- ps, i <- with p])
+        , every "7 every piece answered 0 is the map, 1 the flow" (\w m -> answeredAll w Keep m == strip [] m && answeredAll w (As (wayValue w)) m == strip [] (back "1" w m))
+        , every "7 some of each: a piece goes as a whole" (\w m -> let b = answersIn w (cycle [Keep, As (wayValue w), As (wayValue turned)]) m; ps = [(p, k) | (p, Just k) <- maybe [] id (ok (asks (tab b) (places w b)))]; done = backWith "answers" w b in and [ok (placeOf (i, row i done)) == Just (case k of { Keep -> maybe Nothing id (ok (placeOf (i, row i m))); As v -> M.lookup i (places (if v == wayValue w then w else turned) m) }) | (p, k) <- ps, i <- with p])
+        , every "8 another way taken for all, and shown that way: nothing is off" (\w m -> let b = either error id (backTable "2" (KM.insert "choices" (object ["2" .= wayValue turned]) (params w)) m) in ok (asks (tab b) (places turned b)) == Just [])
         ]
       asked = sum [length (maybe [] id (ok (asks (tab m) (places w m)))) | (w, m) <- maps]
   mapM_ (\(n, r) -> unless r (putStrLn ("FAIL " <> n))) checks
@@ -52,9 +55,13 @@ main = do
   putStrLn ("ok, " <> show asked <> " pieces asked about")
   where
     down = Way False 1
+    turned = Way True 3
+    flow1 = As (wayValue down)
+    wayValue w = Object (params w)
     ok = either (const Nothing) Just
     tab = either error id . table
     places w m = either error (M.fromList . map (fmap at)) (shown w (tab m))
+    params :: Way -> Object
     params w = KM.fromList ["towards" .= (if right w then "right" else "down" :: Text), "step" .= step w]
     backWith k w = either error id . backTable k (params w)
     back = backWith

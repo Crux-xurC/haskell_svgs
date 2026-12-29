@@ -6,10 +6,10 @@ module Use.Back (Piece (..), Take (..), pieces, bent, asks, answered, settled) w
 
 import Control.Monad (forM, unless)
 import Data.Aeson
+import Data.Aeson.KeyMap qualified as KM
 import Data.Graph (flattenSCC, stronglyConnComp)
 import Data.List (sortOn)
 import Data.Map.Strict qualified as M
-import Data.Text (Text)
 import Data.Text qualified as T
 import Use.Rows
 
@@ -17,8 +17,8 @@ import Use.Rows
 -- map has no place for them yet).
 data Piece = Piece { off :: Maybe Place, with :: [Id] } deriving (Eq, Show)
 
--- | The map's places are left, or the use's are taken.
-data Take = Map | Use deriving (Eq, Show)
+-- | The map's places are left, or those of the use, made with these parameters, are taken.
+data Take = Keep | As Value deriving (Eq, Show)
 
 type Places = M.Map Id Place
 
@@ -51,20 +51,30 @@ asks t new = do
   Right [(p, taken p) | p <- ps, off p /= Just (0, 0)]
   where
     taken p = do
-      Object o <- lookup (concat (take 1 (map T.unpack (with p)))) [(T.unpack i, v) | (i, r) <- points t, Right (Just v) <- [column "back" (i, r)]]
-      case [k | k <- [Map, Use], answered p k == Object o] of
-        k : _ -> Just k
-        [] -> Nothing
+      i : _ <- Just (with p)
+      r <- lookup i (points t)
+      Right (Just o) <- Just (column "back" (i, r))
+      k <- case KM.lookup "take" o of
+        Just (String "map") -> Just Keep
+        Just v@(Object _) -> Just (As v)
+        _ -> Nothing
+      if answered p k == Object o then Just k else Nothing
 
 -- | An answer as the column @back@ has it.
 answered :: Piece -> Take -> Value
-answered p k = object ["take" .= (case k of Map -> "map"; Use -> "use" :: Text), "off" .= off p, "with" .= with p]
+answered p k = object ["take" .= (case k of Keep -> String "map"; As v -> v), "off" .= off p, "with" .= with p]
 
--- | What to write in the map, by point: the use's places. Nothing said for all: as each piece was answered, and none may be
--- left.
-settled :: Maybe Take -> Table -> Places -> Either String [(Id, Place)]
-settled whole t new = do
+-- | What to write in the map, by point: the use's places, as made with the parameters taken. Nothing said for all: as each
+-- piece was answered, and none may be left.
+settled :: (Value -> Either String Places) -> Maybe Take -> Table -> Places -> Either String [(Id, Place)]
+settled made whole t new = case whole of
+ Just Keep -> Right []
+ Just (As v) -> do
+  there <- made v
+  d <- offs t there
+  Right [(i, at) | (i, _) <- points t, d M.! i /= Just (0, 0), Just at <- [M.lookup i there]]
+ Nothing -> do
   ps <- asks t new
-  let left = [T.unpack i | whole == Nothing, (Piece _ (i : _), Nothing) <- ps]
+  let left = [T.unpack i | (Piece _ (i : _), Nothing) <- ps]
   unless (null left) (Left ("not answered: " <> unwords left))
-  Right [(i, at) | (p, k) <- ps, maybe k Just whole == Just Use, i <- with p, Just at <- [M.lookup i new]]
+  concat <$> sequence [(\there -> [(i, at) | i <- with p, Just at <- [M.lookup i there]]) <$> made v | (p, Just (As v)) <- ps]
