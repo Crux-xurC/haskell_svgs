@@ -26,6 +26,8 @@ import Data.ByteString.Char8 qualified as B
 import Data.ByteString.Lazy.Char8 qualified as BL
 import Data.Text (Text)
 import Data.Text qualified as T
+import Data.Text.Encoding (encodeUtf8)
+import GHC.IO.Encoding (setFileSystemEncoding, setLocaleEncoding)
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
 import System.IO
@@ -47,6 +49,8 @@ run = runWith (pure . Right)
 -- | 'run', the parameters first made ready by what may read the world (a file a parameter names): the verbs stay pure.
 runWith :: (Params -> IO (Either String Params)) -> [Verb] -> IO ()
 runWith ready verbs = do
+  -- (whatever the locale: a word may be in any language)
+  setFileSystemEncoding utf8 >> setLocaleEncoding utf8 >> hSetEncoding stderr utf8
   args <- getArgs
   case args of
     [] -> serve ready verbs
@@ -71,7 +75,7 @@ serve ready verbs = do
   loop
 
 once :: (Params -> IO (Either String Params)) -> [Verb] -> String -> String -> IO ()
-once ready verbs v params = case eitherDecodeStrict (B.pack params) of
+once ready verbs v params = case eitherDecodeStrict (encodeUtf8 (T.pack params)) of
   Left e -> hPutStrLn stderr ("not JSON: " <> e) >> exitFailure
   Right p -> do
     got <- answerWith ready verbs (T.pack v) p

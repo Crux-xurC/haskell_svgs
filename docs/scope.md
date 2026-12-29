@@ -6,7 +6,7 @@ What these tools do, and what they do not do and will not. They compute and give
 
 | Outside | What happens |
 |---|---|
-| Drawing, windows, choosing a layout | None of it is here. JSON → SVG is planned, not promised |
+| Drawing and windows | None of it is here. JSON → SVG is planned, not promised |
 | Anything but Linux x86_64 with Nix | Not tried |
 | A stable form of the JSON | Early (0.1): a column may still be added or renamed |
 | Pictures | None come with this repository |
@@ -53,3 +53,11 @@ It turns a file into JSON lines and says where they are; nothing more.
 | Promised | Only the named columns of the one row are written; every other line stays as it is, to the byte. `id` is never written. An id that is there twice, or a line that is not JSON, and nothing is written |
 | Not done | Judging an answer: that is the calculation's, a program of yours. Locks: the table is read again just before a write, but two at once are not kept apart. More than one step back over somebody else's change |
 | Runs programs | `--list` and `--calc` are run as you, as they are given |
+
+# `flow`
+
+| | |
+|---|---|
+| Promised | What [back.md](back.md) lists under "What holds". It writes to no file: the table comes out on stdout, and lines that are not changed stay to the byte |
+| Not done | A good layout: arrows may cross, long ones may pass over points, and points given one lane by hand lie on each other. A large loop is one rank, so it is one long row. Boxes are not kept apart |
+| Many questions | Where the flow has other distances than the map, nearly every arrow is bent and each point is a piece. Then `flow back map` or `flow back flow` for the whole is the answer |

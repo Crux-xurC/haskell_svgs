@@ -8,6 +8,7 @@ drawn from it is another program's. Not a collection of pictures.
 | `abstract-nonsense` | mermaid flowcharts (also in Markdown) and SVG icons → JSON lines; prints the paths of the files it made | [flagman](https://github.com/Crux-xurC/flagman) |
 | `cell` | a point of an SVG → its column and row in a grid, and back | [tezcatlipoca](https://github.com/Crux-xurC/tezcatlipoca)'s bus |
 | `fire` | asks a person about the rows of a table that are not settled, one by one, and writes each answer ([docs/fire.md](docs/fire.md)) | a terminal |
+| `flow` | a map's points along its arrows; and going back to the map, asking only where the two differ ([docs/back.md](docs/back.md)) | flagman (not joined yet), a terminal |
 
 What they do not do: [docs/scope.md](docs/scope.md). From JSON back to an SVG is planned, not there yet.
 
@@ -16,7 +17,7 @@ What they do not do: [docs/scope.md](docs/scope.md). From JSON back to an SVG is
 Needs [Nix](https://nixos.org) with flakes, on Linux x86_64.
 
 ```sh
-nix profile add github:Crux-xurC/haskell_svgs        # all three
+nix profile add github:Crux-xurC/haskell_svgs        # all four
 nix shell github:Crux-xurC/haskell_svgs              # to try them first
 ```
 
@@ -61,6 +62,7 @@ and an executable whose `main = run verbs`.
 ```sh
 nix develop -c cabal test              # they also run in `nix build`
 nix build && test/fire.sh result/bin/fire      # fire itself, answered from a pipe (needs python3)
+test/flow.sh result/bin/flow result/bin/fire   # flow and fire together
 ```
 
 MIT.
