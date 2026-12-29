@@ -3,7 +3,7 @@
  "doc": "the cells of a grid: a point to its cell, a cell to where it is (haskell_svgs)",
  "mode": "resident",
  "cmd": [
-  "~/my_app/haskell_svgs/result/bin/cell"
+  "~/.nix-profile/bin/cell"
  ],
  "verbs": [
   {
