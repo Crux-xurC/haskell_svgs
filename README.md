@@ -9,7 +9,7 @@ drawn from it is another program's. Not a collection of pictures.
 | `cell` | a point of an SVG → its column and row in a grid, and back | [tezcatlipoca](https://github.com/Crux-xurC/tezcatlipoca)'s bus |
 | `fire` | asks a person about the rows of a table that are not settled, one by one, and writes each answer ([docs/fire.md](docs/fire.md)) | a terminal |
 | `flow` | a map's points along its arrows; and going back to the map, asking only where the two differ ([docs/back.md](docs/back.md)) | flagman (not joined yet), a terminal |
-| `steps` | what was done to a map, step by step, as a tree ([docs/steps.md](docs/steps.md)) | flagman |
+| `recipe` | what was made of a map, use by use and branch by branch, and how far each is ([docs/recipe.md](docs/recipe.md)) | flagman |
 
 What they do not do: [docs/scope.md](docs/scope.md). From JSON back to an SVG is planned, not there yet.
 

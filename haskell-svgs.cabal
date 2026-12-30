@@ -27,8 +27,8 @@ library
                       Tzp.Tool
                       Use.Back
                       Use.Flow
+                      Use.Recipe
                       Use.Rows
-                      Use.Steps
                       Use.Verbs
 
 executable abstract-nonsense
@@ -56,10 +56,10 @@ executable flow
   main-is:          Flow.hs
   build-depends:    haskell-svgs
 
-executable steps
+executable recipe
   import:           base
   hs-source-dirs:   app
-  main-is:          Steps.hs
+  main-is:          Recipe.hs
   build-depends:    haskell-svgs
 
 test-suite nonsense
@@ -84,9 +84,9 @@ test-suite use
   main-is:          Use.hs
   build-depends:    haskell-svgs
 
-test-suite steps-tree
+test-suite recipe-tree
   import:           base
   type:             exitcode-stdio-1.0
   hs-source-dirs:   test
-  main-is:          Steps.hs
+  main-is:          Recipe.hs
   build-depends:    haskell-svgs

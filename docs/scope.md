@@ -62,9 +62,9 @@ It turns a file into JSON lines and says where they are; nothing more.
 | Not done | A good layout: arrows may cross, long ones may pass over points, and points given one lane by hand lie on each other. A large loop is one rank, so it is one long row. Boxes are not kept apart |
 | Many questions | Where the flow has other distances than the map, nearly every arrow is bent and each point is a piece. Then `flow back` with one number for the whole is the answer |
 
-# `steps`
+# `recipe`
 
 | | |
 |---|---|
-| Promised | The answer is a tree with one start and one point that is here; an id is not given twice; a named point is never pushed out |
-| Not done | Keeping the states, comparing them, joining two branches: it knows only what it was told was done |
+| Promised | What is saved and laid over it again is the same, on the trunk and on branches of branches; what has no id or no place in the tree is refused |
+| Not done | Joining two branches; what was there before the last save; two edits of one cell, on the trunk and on a branch, are not said: the branch's holds |
