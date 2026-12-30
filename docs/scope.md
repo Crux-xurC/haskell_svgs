@@ -39,6 +39,13 @@ It turns a file into JSON lines and says where they are; nothing more.
 | Rights in what is converted | They stay with their owners. The JSON holds the whole text of the pictures and the **path of the source**: look before giving it to anyone |
 | Clashes of names between two sets of icons | Each set has a JSON of its own; the reader settles them |
 
+# `activity`
+
+| | |
+|---|---|
+| Promised | What a person wrote in a draft is there when it is made again: a line that says what the map says stays to the byte. A line that is not understood, and nothing is made |
+| Not done | `activity.json` itself, and whether tezcatl understands what is written. An id tezcatl has no name for (it takes a letter or `_` first, then letters, digits, `_ . : -`) is drafted all the same |
+
 # `cell`
 
 | | |

@@ -25,6 +25,7 @@ library
                       Tzp.Cell
                       Tzp.Fire
                       Tzp.Tool
+                      Use.Activity
                       Use.Back
                       Use.Flow
                       Use.Recipe
@@ -38,6 +39,12 @@ executable abstract-nonsense
   main-is:            AbstractNonsense.hs
   default-extensions: OverloadedStrings
   build-depends:      haskell-svgs, directory, filepath
+
+executable activity
+  import:           base
+  hs-source-dirs:   app
+  main-is:          Activity.hs
+  build-depends:    haskell-svgs
 
 executable cell
   import:           base
@@ -76,6 +83,13 @@ test-suite nonsense
   main-is:            Nonsense.hs
   default-extensions: OverloadedStrings
   build-depends:      haskell-svgs
+
+test-suite drafted
+  import:           base
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Activity.hs
+  build-depends:    haskell-svgs
 
 test-suite tools
   import:           base

@@ -6,6 +6,7 @@ drawn from it is another program's. Not a collection of pictures.
 | Command | What it does | For |
 |---|---|---|
 | `abstract-nonsense` | mermaid flowcharts (also in Markdown) and SVG icons → JSON lines; prints the paths of the files it made | [flagman](https://github.com/Crux-xurC/flagman) |
+| `activity` | a map → a draft to write tezcatl's `activity.json` from: a line for each point and arrow, kept when it is made again ([docs/activity.md](docs/activity.md)) | flagman |
 | `cell` | a point of an SVG → its column and row in a grid, and back | [tezcatlipoca](https://github.com/Crux-xurC/tezcatlipoca)'s bus |
 | `fire` | asks a person about the rows of a table that are not settled, one by one, and writes each answer ([docs/fire.md](docs/fire.md)) | a terminal |
 | `flow` | a map's points along its arrows; and going back to the map, asking only where the two differ ([docs/back.md](docs/back.md)) | flagman, a terminal |
@@ -19,7 +20,7 @@ What they do not do: [docs/scope.md](docs/scope.md). From JSON back to an SVG is
 Needs [Nix](https://nixos.org) with flakes, on Linux x86_64.
 
 ```sh
-nix profile add github:Crux-xurC/haskell_svgs        # all six
+nix profile add github:Crux-xurC/haskell_svgs        # all seven
 nix shell github:Crux-xurC/haskell_svgs              # to try them first
 ```
 
