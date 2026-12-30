@@ -55,6 +55,8 @@ flow back answers map.jsonl > new.jsonl           # as answered; refused while o
 `--choices FILE` names it, right after `flow` as the others. An answer keeps the parameters, not the number: defining a number anew changes nothing that
 was answered, and `flow back answers` does not need the file. Pieces taken with different parameters may come to lie on each other.
 
+For a program that has the table at hand, each verb takes `text`, its lines, in place of `table`, a path.
+
 ## What holds
 
 `test/Use.hs` tries it on 300 maps made at random.

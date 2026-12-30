@@ -17,13 +17,14 @@ import Use.Back
 import Use.Flow
 import Use.Rows
 
--- | table=PATH: its text is read first; choices=PATH: what is defined there.
+-- | table=PATH: its text is read first, or text= has it already; choices=PATH: what is defined there.
 ready :: Params -> IO (Either String Params)
 ready p = case KM.lookup "table" p of
   Just (String path) -> do
     raw <- B.readFile (T.unpack path)
     either (const (pure (Left (T.unpack path <> ": not UTF-8")))) (\s -> withChoices (KM.insert "text" (String s) p)) (decodeUtf8' raw)
-  _ -> pure (Left "table: a path")
+  Nothing | Just (String _) <- KM.lookup "text" p -> withChoices p
+  _ -> pure (Left "table: a path (or text: its lines)")
 
 withChoices :: Params -> IO (Either String Params)
 withChoices p = case KM.lookup "choices" p of
@@ -114,11 +115,11 @@ verbs =
       ps <- asks t (places s)
       arrows <- bent t (places s)
       Right (object ["pieces" .= [object ["off" .= off q, "with" .= with q, "answered" .= (k /= Nothing)] | (q, k) <- ps], "arrows" .= arrows])
-  , Verb "flow.todo" "table: fire's list: the pieces not answered yet, each by its first point" $ \p -> do
+  , Verb "flow.todo" "table: fire's list: the pieces not answered yet, each by its first point; with all its points, and the choices" $ \p -> do
       (_, t, s) <- given p
       ps <- asks t (places s)
       cs <- choices p
-      Right (toJSON [object ["id" .= i, "say" .= say q, "ask" .= T.intercalate ", " [k <> ": " <> w | (k, (w, _)) <- cs]] | (q@(Piece _ (i : _)), Nothing) <- ps])
+      Right (toJSON [object ["id" .= i, "say" .= say q, "ask" .= T.intercalate ", " [k <> ": " <> w | (k, (w, _)) <- cs], "with" .= with q, "choices" .= object [K.fromText k .= w | (k, (w, _)) <- cs]] | (q@(Piece _ (i : _)), Nothing) <- ps])
   , Verb "flow.answer" "table, id, answer (0 to 9, nothing: 0): fire's calculation: what to write in the column back" $ \p -> do
       (_, t, s) <- given p
       i <- text "id" p
