@@ -32,17 +32,17 @@ abstract-nonsense --out DIR notes.md icons/     # a JSON for each mermaid block,
 ```
 
 ```json
-{"map":"orders","source":"/…/orders.mmd"}
+{"map":"orders","source":"/…/orders.mmd","format":"mermaid"}
 {"id":"acc","from":"acc","to":"acc","label":"Account","shape":"square","line":3}
 {"id":"f1","from":"acc","to":"place","line":3}
-{"id":"f3","from":"svc","to":"ord","in":true,"line":6}
+{"id":"f3","from":"svc","to":"ord","kind":"contain","line":6}
 ```
 ```json
 {"icons":"lucide","source":"/…/lucide"}
 {"icon":"database","path":"/…/lucide/database.svg","svg":"<svg …"}
 ```
 
-The first line says what the file is and what it was made from. An object is a row from itself to itself; `in` marks containment, and
+The first line says what the file is and what it was made from. An object is a row from itself to itself; `kind` is `contain` on an arrow to what a box holds, and
 `line` is the source's.
 
 ## `cell`

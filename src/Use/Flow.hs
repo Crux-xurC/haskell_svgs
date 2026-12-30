@@ -6,6 +6,7 @@ module Use.Flow (Way (..), Shown (..), shown, moved) where
 import Data.Graph (flattenSCC, stronglyConnComp)
 import Data.Map.Strict qualified as M
 import Data.Maybe (fromMaybe)
+import Data.Set qualified as S
 import Data.Text qualified as T
 import Use.Rows
 
@@ -32,8 +33,10 @@ shown way t = go M.empty (points t)
 ranked :: Table -> M.Map Id Int
 ranked t = foldl next M.empty (map flattenSCC (reverse (stronglyConnComp [(i, i, M.findWithDefault [] i out) | (i, _) <- points t])))
   where
-    out = M.fromListWith (flip (<>)) [(a, [b]) | (_, a, b) <- relations t]
-    into = M.fromListWith (<>) [(b, [a]) | (_, a, b) <- relations t]
+    out = M.fromListWith (flip (<>)) [(a, [b]) | (a, b) <- ways]
+    into = M.fromListWith (<>) [(b, [a]) | (a, b) <- ways]
+    -- (the two ends of an isomorphism are one thing: a loop, of one rank)
+    ways = [w | (i, a, b) <- relations t, w <- (a, b) : [(b, a) | i `S.member` alike t]]
     -- (what leads to these is there already; what is not is of the same loop)
     next m is = let r = maximum (0 : [n + 1 | i <- is, a <- M.findWithDefault [] i into, Just n <- [M.lookup a m]])
                 in foldr (`M.insert` r) m is

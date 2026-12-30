@@ -21,12 +21,13 @@ import Use.Verbs
 
 main :: IO ()
 main = do
-  let small = file [node "a" [], node "b" [], node "c" [], node "d" [], node "box" [], arrow "f1" "a" "b" [], arrow "f2" "b" "c" [], arrow "f3" "a" "c" [], arrow "f4" "c" "d" [], arrow "f5" "d" "c" [], arrow "f6" "box" "a" ["in" .= True], arrow "f7" "box" "d" [], arrow "f8" "a" "a" []]
+  let small = file [node "a" [], node "b" [], node "c" [], node "d" [], node "box" [], arrow "f1" "a" "b" [], arrow "f2" "b" "c" [], arrow "f3" "a" "c" [], arrow "f4" "c" "d" [], arrow "f5" "d" "c" [], arrow "f6" "box" "a" ["kind" .= ("contain" :: Text)], arrow "f7" "box" "d" [], arrow "f8" "a" "a" []]
       s = places down small
       maps = [(way, randomMap n) | n <- [1 .. 300], let way = Way (even n) (if n `mod` 3 == 0 then 2 else 1)]
       every name law = (name, [n | (n, (w, m)) <- zip [1 :: Int ..] maps, not (law w m)])
       checks =
         [ ("ranks: past all that leads there, a loop shares one, a box has none", s == M.fromList [("a", (0, 0)), ("b", (0, 1)), ("c", (0, 2)), ("d", (1, 2))])
+        , ("the ends of an isomorphism share a rank, and what comes after is after both", M.map snd (places down (file [node "p" [], node "x" [], node "y" [], node "z" [], arrow "f1" "p" "x" [], arrow "f2" "x" "y" ["kind" .= ("iso" :: Text)], arrow "f3" "y" "z" []])) == M.fromList [("p", 0), ("x", 1), ("y", 1), ("z", 2)])
         , ("towards the right, two cells a rank", places (Way True 2) small == M.fromList [("a", (0, 0)), ("b", (2, 0)), ("c", (4, 0)), ("d", (4, 1))])
         , ("an id twice, a line not JSON, a lane that is no number: refused", all isLeft [() <$ table (small <> small), () <$ table (small <> "{oops"), () <$ (table (file [node "a" ["lane" .= ("x" :: Text)]]) >>= shown down)])
         , ("a list's first line is passed over", places down ("{\"map\":\"x\"}\n" <> small) == s)
@@ -101,7 +102,7 @@ renamed = file . map (Object . KM.mapWithKey (\k v -> case v of String t | k `el
 
 -- | Up to 12 points and 18 arrows, some boxes, some points placed or with a lane.
 randomMap :: Int -> B.ByteString
-randomMap seed = file (map point [0 .. n - 1] <> [arrow ("f" <> num k) (p (r (100 + 3 * k) n)) (p (r (101 + 3 * k) n)) ["in" .= True | r (102 + 3 * k) 9 == 0] | k <- [0 .. r 1 19 - 1], ends k])
+randomMap seed = file (map point [0 .. n - 1] <> [arrow ("f" <> num k) (p (r (100 + 3 * k) n)) (p (r (101 + 3 * k) n)) ["kind" .= (if r (102 + 3 * k) 9 == 0 then "contain" else "iso" :: Text) | r (102 + 3 * k) 9 < 2] | k <- [0 .. r 1 19 - 1], ends k])
   where
     n = 1 + r 0 12
     ends k = r (100 + 3 * k) n /= r (101 + 3 * k) n || r (102 + 3 * k) 9 /= 0

@@ -19,7 +19,7 @@ It turns a file into JSON lines and says where they are; nothing more.
 
 | Promise | Why |
 |---|---|
-| A mermaid **flowchart** (`flowchart` / `graph`) becomes a list: one row for each object and arrow, with `id`, `from`, `to`; an object goes from itself to itself. Labels, notes, shapes, boxes (`subgraph`), line kinds and containment (`in`) are kept as further columns | `id`, `from`, `to` alone are a plain graph; what else the diagram said is not lost |
+| A mermaid **flowchart** (`flowchart` / `graph`) becomes a list: one row for each object and arrow, with `id`, `from`, `to`; an object goes from itself to itself. Labels, notes, shapes, boxes (`subgraph`), line kinds and containment (`kind`: `contain`) are kept as further columns | `id`, `from`, `to` alone are a plain graph; what else the diagram said is not lost |
 | A Markdown file gives one JSON for each of its `mermaid` blocks | That is where most diagrams are |
 | An `.svg`, or a folder's own `.svg` files, become a list of icons: name, path and the file's text, unchanged | The reader decides what a picture is good for |
 | **stdout has only the paths** of the files made, one a line; notes and errors go to stderr; the exit code is 1 if a source, or a file in a folder, could not be taken | It is called by other programs |

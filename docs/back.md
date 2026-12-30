@@ -13,7 +13,8 @@ says that itself, by named functions: the way out and the way back.
 | `lane_` | `lane`, or else the point's number among its rank, as listed | |
 | `at_` | `rank_`, `lane_` | `[across, down]` in cells; `--towards right` turns it, `--step N` puts the ranks further apart |
 
-A box (what holds others, by an arrow marked `in`) has no place, and arrows to or from one count for nothing.
+A box (what holds others, by an arrow of kind `contain`) has no place, and arrows to or from one count for nothing.
+An arrow of kind `iso` joins two nodes that are one thing: they have one rank, and what follows either comes after both.
 
 | The way back | When | What it writes |
 |---|---|---|

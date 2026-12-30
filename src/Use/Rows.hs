@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 -- | A map's table: JSON lines, each row an arrow, a point the arrow from itself to itself (flagman,
 -- docs/ptopmap.md#d-identity). A line without an @id@, as a list's first one, is passed over.
-module Use.Rows (Row, Table (..), Id, Place, table, column, placeOf, rounded) where
+module Use.Rows (Row, Table (..), Id, Place, table, kind, column, placeOf, rounded) where
 
 import Data.Aeson hiding (Array)
 import Data.Aeson.Key qualified as K
@@ -23,6 +23,7 @@ type Place = (Double, Double)
 data Table = Table
   { points :: [(Id, Row)]        -- ^ those that have a place, as listed: no box, for that is drawn round what it holds
   , relations :: [(Id, Id, Id)]  -- ^ id, from, to: between two such points, neither containment nor a loop
+  , alike :: S.Set Id            -- ^ of these, the isomorphisms: they lead both ways
   }
 
 table :: B.ByteString -> Either String Table
@@ -33,10 +34,11 @@ table text = do
     [] -> Right ()
   let node (i, r) = let e = (end "from" r, end "to" r) in e == (Nothing, Nothing) || e == (Just i, Just i)
       arrows = [(i, a, b, r) | (i, r) <- filter (not . node) rows, Just a <- [end "from" r], Just b <- [end "to" r]]
-      boxes = S.fromList [a | (_, a, _, r) <- arrows, holds r]
+      boxes = S.fromList [a | (_, a, _, r) <- arrows, kind r == Just "contain"]
       ps = [p | p@(i, _) <- filter node rows, i `S.notMember` boxes]
       there = S.fromList (map fst ps)
-  Right (Table ps [(i, a, b) | (i, a, b, r) <- arrows, not (holds r), a /= b, a `S.member` there, b `S.member` there])
+  Right (Table ps [(i, a, b) | (i, a, b, r) <- arrows, kind r /= Just "contain", a /= b, a `S.member` there, b `S.member` there]
+                  (S.fromList [i | (i, _, _, r) <- arrows, kind r == Just "iso"]))
   where
     row n l = case eitherDecodeStrict l of
       Left e -> Left ("line " <> show n <> ": " <> e)
@@ -47,11 +49,12 @@ table text = do
     end k r = case KM.lookup k r of
       Just (String t) | not (T.null t) -> Just t
       _ -> Nothing
-    holds r = case KM.lookup "in" r of
-      Just (Bool b) -> b
-      Just (Number n) -> n == 1
-      Just (String t) -> T.toLower t `elem` ["true", "yes", "1"]
-      _ -> False
+
+-- | What a row stands for (flagman, docs/ptopmap.md#d-kind): @contain@, @iso@ and @whole@ mean something here and there.
+kind :: Row -> Maybe Text
+kind r = case KM.lookup "kind" r of
+  Just (String t) | not (T.null (T.strip t)) -> Just (T.strip t)
+  _ -> Nothing
 
 -- | A row's value there, none if it is empty.
 column :: FromJSON a => Text -> (Id, Row) -> Either String (Maybe a)

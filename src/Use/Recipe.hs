@@ -21,7 +21,7 @@ import Data.Text qualified as T
 import Text.Read (readMaybe)
 import Tzp.Tool
 import Use.Flow (Shown (..), Way (..), shown)
-import Use.Rows (Id, Row, table)
+import Use.Rows (Id, Row, kind, table)
 
 -- | A use as flagman's @uses.json@ has it: what it stands on, its columns, and the one that says of a point that it is done.
 data Use = Use { name :: Text, on :: Text, columns :: [Text], counts :: Maybe Text } deriving (Eq, Show)
@@ -180,7 +180,7 @@ tree us recipe a = do
 count :: Use -> State -> (Int, Int)
 count u s = (length (filter settled ps), length ps)
   where
-    boxes = S.fromList [str "from" r | r <- rows s, KM.lookup "in" r `elem` map Just [Bool True, String "true", String "True"]]
+    boxes = S.fromList [str "from" r | r <- rows s, kind r == Just "contain"]
     ps = [r | r <- rows s, str "from" r == str "id" r, str "to" r == str "id" r, str "id" r `S.notMember` boxes]
     looked = S.fromList (M.findWithDefault [] (name u) (seen s))
     settled r = str "id" r `S.member` looked || maybe False (\c -> KM.member (K.fromText c) (clean r)) (counts u)

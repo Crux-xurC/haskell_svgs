@@ -15,7 +15,7 @@ import Use.Recipe
 import Use.Rows (Row)
 
 uses :: [Use]
-uses = [Use "map" "plain" ["at", "label", "in"] (Just "at"), Use "name" "map" ["name"] (Just "name"), Use "icon" "name" ["icon"] (Just "icon"), Use "text" "name" [] Nothing, Use "color" "map" ["color"] (Just "color"), Use "flow" "map" [] Nothing]
+uses = [Use "map" "plain" ["at", "label"] (Just "at"), Use "name" "map" ["name"] (Just "name"), Use "icon" "name" ["icon"] (Just "icon"), Use "text" "name" [] Nothing, Use "color" "map" ["color"] (Just "color"), Use "flow" "map" [] Nothing]
 
 point :: Text -> [(Key, Value)] -> Row
 point i ps = KM.fromList (["id" .= i, "from" .= i, "to" .= i] <> ps)

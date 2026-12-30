@@ -28,20 +28,25 @@ arrows sk = (nesting sk ++ concatMap (either pure (const []) . chain) (tokenRows
     (notes, kept) = compose (concatMap ($ sk) methods)
 
 -- | Put the methods' arrows together. Relations all stay. An object has one
--- container, so a second is dropped with a note; the same one said twice is one.
+-- container: a second is dropped with a note, which says if it only follows from the first (a composite); the same one
+-- said twice is one.
 compose :: [Arrow] -> ([Problem], [Arrow])
 compose as = (reverse notes, reverse kept)
   where
-    (notes, kept, _) = foldl' step ([], [], M.empty) as
+    (notes, kept, held) = foldl' step ([], [], M.empty) as
     step (ns, ks, up) a
       | arrMeaning a == Relates = (ns, a : ks, up)
       | Just p <- M.lookup child up =
-          if p == parent then (ns, ks, up) else (note (child <> " is already in " <> p) : ns, ks, up)
+          if p == parent then (ns, ks, up) else (note (second child p parent) : ns, ks, up)
       | child `elem` chainOf up parent = (note (child <> " would contain itself") : ns, ks, up)
       | otherwise = (ns, a : ks, M.insert child parent up)
       where
         (parent, child) = (arrFrom a, arrTo a)
         note why = Problem (fst (arrPos a)) ("not taken into " <> parent <> ": " <> why)
+    -- (all the containers are known here)
+    second child p parent
+      | parent `elem` chainOf held p = child <> " is in it already, by " <> p
+      | otherwise = child <> " is already in " <> p <> "; if it is in both, let it be two nodes, one in each, and join them"
     chainOf up x = x : maybe [] (chainOf up) (M.lookup x up)
 
 -- --- the methods -----------------------------------------------------------

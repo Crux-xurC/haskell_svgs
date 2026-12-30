@@ -34,6 +34,8 @@ stageChecks =
   , ("said by two methods, it is one", ends (chart ["subgraph s", "a", "end", "a -->|∈| s"]) == [("s", "a", True)])
   , ("one container each, with a note", let r = chart ["subgraph s", "a", "end", "a -->|∈| t"]
         in ends r == [("s", "a", True)] && either (const False) (any ((== 5) . problemLine) . fst) r)
+  , ("a container's container is one by it: said so, and no other",
+        map (T.isInfixOf "by q" . problemText) (either (const []) fst (chart ["subgraph p", "subgraph q", "a", "end", "end", "a -->|∈| p"])) == [True])
   , ("no container in itself", ends (chart ["a -->|∈| b", "b -->|∈| a"]) == [("b", "a", True)])
   , ("small print is a note", either (const []) (map (\o -> (objLabel o, objNote o)) . diaObjects . snd)
         (chart ["a[\"f/2<br><small>gives #lt;id#gt;</small>\"]"]) == [(Just "f/2", Just "gives <id>")])
@@ -49,15 +51,15 @@ stageChecks =
 -- Every line but the first is an arrow; a point goes from itself to itself.
 listChecks :: [(String, Bool)]
 listChecks =
-  [ ("the list", either (const "") (encodeList "/a.mmd" . snd) (chart ["f1[F] -->|go| b", "subgraph s", "b", "end", "b --> b"])
+  [ ("the list", either (const "") (encodeList "mermaid" "/a.mmd" . snd) (chart ["f1[F] -->|go| b", "subgraph s", "b", "end", "b --> b"])
         == BL.unlines
-             [ "{\"map\":\"m\",\"source\":\"/a.mmd\"}"
+             [ "{\"map\":\"m\",\"source\":\"/a.mmd\",\"format\":\"mermaid\"}"
              , "{\"id\":\"f1\",\"from\":\"f1\",\"to\":\"f1\",\"label\":\"F\",\"shape\":\"square\",\"line\":2}"
              , "{\"id\":\"b\",\"from\":\"b\",\"to\":\"b\",\"line\":2}"
              , "{\"id\":\"s\",\"from\":\"s\",\"to\":\"s\",\"label\":\"s\",\"box\":true,\"line\":3}"
              , "{\"id\":\"f2\",\"from\":\"f1\",\"to\":\"b\",\"label\":\"go\",\"line\":2}"
              , "{\"id\":\"f3\",\"from\":\"b\",\"to\":\"b\",\"line\":6}"
-             , "{\"id\":\"f4\",\"from\":\"s\",\"to\":\"b\",\"in\":true,\"line\":4}"
+             , "{\"id\":\"f4\",\"from\":\"s\",\"to\":\"b\",\"kind\":\"contain\",\"line\":4}"
              ])
   ]
 

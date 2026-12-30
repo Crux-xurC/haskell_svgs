@@ -81,14 +81,14 @@ numbered d = zip free (said Relates ++ said Contains)
     taken = S.fromList (map objId (diaObjects d))
     free  = filter (`S.notMember` taken) ["f" <> T.pack (show n) | n <- [1 :: Int ..]]
 
--- | JSON lines: the map's name and the file it is from, the objects, the arrows. Each but the first has
+-- | JSON lines: the map's name, the file it is from and that one's format, the objects, the arrows. Each but the first has
 -- @id@, @from@ and @to@, all three the same for an object. A containment arrow
--- is marked @in@, and comes after the others.
-encodeList :: Text -> Diagram -> BL.ByteString
-encodeList source d = BL.concat (map line (header : map object (diaObjects d) ++ map arrow (numbered d)))
+-- has the @kind@ @contain@, and comes after the others.
+encodeList :: Text -> Text -> Diagram -> BL.ByteString
+encodeList format source d = BL.concat (map line (header : map object (diaObjects d) ++ map arrow (numbered d)))
   where
     line e    = encodingToLazyByteString e <> "\n"
-    header    = pairs ("map" .= diaName d <> "source" .= source)
+    header    = pairs ("map" .= diaName d <> "source" .= source <> "format" .= format)
 
     object :: Object -> Encoding
     object o = pairs $
@@ -102,7 +102,7 @@ encodeList source d = BL.concat (map line (header : map object (diaObjects d) ++
     arrow :: (Text, Arrow) -> Encoding
     arrow (i, a) = pairs $
       ends i (arrFrom a) (arrTo a)
-        <> flag "in" (arrMeaning a == Contains)
+        <> (if arrMeaning a == Contains then "kind" .= ("contain" :: Text) else mempty)
         <> may "label" (arrLabel a)
         <> flag "dash" (arrDash a)
         <> flag "thick" (arrThick a)

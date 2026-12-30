@@ -32,7 +32,7 @@ fromText markdown path name src
         ([], made) -> Right made
         (bad, _)   -> Left (concat bad)
   where
-    one n s = (\(notes, d) -> Made n (encodeList path d) notes) <$> readMermaid n s
+    one n s = (\(notes, d) -> Made n (encodeList "mermaid" path d) notes) <$> readMermaid n s
 
 -- | The @mermaid@ blocks, each with empty lines before it, so that a line keeps the
 -- number it has in the file.
