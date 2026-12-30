@@ -68,3 +68,10 @@ It turns a file into JSON lines and says where they are; nothing more.
 |---|---|
 | Promised | What is saved and laid over it again is the same, on the trunk and on branches of branches; what has no id or no place in the tree is refused |
 | Not done | Joining two branches; what was there before the last save; two edits of one cell, on the trunk and on a branch, are not said: the branch's holds |
+
+# `undirect`
+
+| | |
+|---|---|
+| Promised | The points marked `derived` are taken out, and each path through them is one arrow again, by the id of its point; a map without such points stays as it is |
+| Not done | Any other column of an arrow, and places: the caller has them and puts them back by `id`. It is for stores from before 2026-12 only, and gets nothing new |

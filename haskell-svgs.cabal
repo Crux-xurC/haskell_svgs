@@ -29,6 +29,7 @@ library
                       Use.Flow
                       Use.Recipe
                       Use.Rows
+                      Use.Undirect
                       Use.Verbs
 
 executable abstract-nonsense
@@ -62,6 +63,12 @@ executable recipe
   main-is:          Recipe.hs
   build-depends:    haskell-svgs
 
+executable undirect
+  import:           base
+  hs-source-dirs:   app
+  main-is:          Undirect.hs
+  build-depends:    haskell-svgs
+
 test-suite nonsense
   import:             base
   type:               exitcode-stdio-1.0
@@ -89,4 +96,11 @@ test-suite recipe-tree
   type:             exitcode-stdio-1.0
   hs-source-dirs:   test
   main-is:          Recipe.hs
+  build-depends:    haskell-svgs
+
+test-suite undirected
+  import:           base
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Undirect.hs
   build-depends:    haskell-svgs

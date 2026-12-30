@@ -10,6 +10,7 @@ drawn from it is another program's. Not a collection of pictures.
 | `fire` | asks a person about the rows of a table that are not settled, one by one, and writes each answer ([docs/fire.md](docs/fire.md)) | a terminal |
 | `flow` | a map's points along its arrows; and going back to the map, asking only where the two differ ([docs/back.md](docs/back.md)) | flagman (not joined yet), a terminal |
 | `recipe` | what was made of a map, use by use and branch by branch, and how far each is ([docs/recipe.md](docs/recipe.md)) | flagman |
+| `undirect` | a map of an early flagman, with points made for its arrows → the map without them ([docs/undirect.md](docs/undirect.md)) | flagman |
 
 What they do not do: [docs/scope.md](docs/scope.md). From JSON back to an SVG is planned, not there yet.
 
@@ -18,7 +19,7 @@ What they do not do: [docs/scope.md](docs/scope.md). From JSON back to an SVG is
 Needs [Nix](https://nixos.org) with flakes, on Linux x86_64.
 
 ```sh
-nix profile add github:Crux-xurC/haskell_svgs        # all five
+nix profile add github:Crux-xurC/haskell_svgs        # all six
 nix shell github:Crux-xurC/haskell_svgs              # to try them first
 ```
 
